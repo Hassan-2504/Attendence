@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AttendEase - Smart Attendance Management System for educational institutions" />
+    <meta name="theme-color" content="#8b5cf6" />
+    <title>AttendEase - Attendance Management System</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Diagnostic loader: attempts to import main.tsx and surfaces any error on-screen -->
+    <script type="module">
+      const banner = document.createElement('div');
+      banner.style.position = 'fixed';
+      banner.style.top = '8px';
+      banner.style.left = '8px';
+      banner.style.zIndex = '9999';
+      banner.style.background = '#0f766e';
+      banner.style.color = '#fff';
+      banner.style.padding = '6px 10px';
+      banner.style.borderRadius = '6px';
+      banner.style.fontSize = '12px';
+      banner.textContent = 'JS Loader: starting';
+      document.body.appendChild(banner);
+
+      import('/src/main.tsx').then(() => {
+        banner.textContent = 'JS Loader: main.tsx imported';
+        banner.style.background = '#10b981';
+      }).catch((err) => {
+        banner.textContent = 'JS Loader: import failed';
+        banner.style.background = '#b91c1c';
+        const pre = document.createElement('pre');
+        pre.style.whiteSpace = 'pre-wrap';
+        pre.style.background = '#111827';
+        pre.style.color = '#fff';
+        pre.style.padding = '12px';
+        pre.style.borderRadius = '8px';
+        pre.style.margin = '12px';
+        pre.textContent = String(err && (err.stack || err.message || err));
+        document.body.appendChild(pre);
+      });
+    </script>
+  </body>
+</html>

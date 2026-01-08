@@ -1,0 +1,17 @@
+.layout {
+  min-height: 100vh;
+  display: flex;
+}
+
+.main {
+  flex: 1;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f3ff 0%, #f0fdfa 50%, #f5f3ff 100%);
+  transition: margin-left var(--transition-normal);
+}
+
+@media (max-width: 768px) {
+  .main {
+    margin-left: 0 !important;
+  }
+}
