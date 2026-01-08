@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import {
   BarChart3,
   Calendar,
@@ -8,23 +8,36 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-} from 'lucide-react';
-import { format } from 'date-fns';
-import { Header } from '../../components/layout/Header';
-import { Button, Card, CardContent, Select, Table, Badge, Loader } from '../../components/ui';
-import { attendanceService } from '../../services/attendanceService';
-import { adminService } from '../../services/adminService';
-import { AttendanceStatus } from '../../types';
-import type { AttendanceRecord, ClassDto } from '../../types';
-import styles from './AttendanceReport.module.css';
+} from "lucide-react";
+import { format } from "date-fns";
+import { Header } from "../../components/layout/Header";
+import {
+  Button,
+  Card,
+  CardContent,
+  Select,
+  Table,
+  Badge,
+  Loader,
+} from "../../components/ui";
+import { attendanceService } from "../../services/attendanceService";
+import { adminService } from "../../services/adminService";
+import { AttendanceStatus } from "../../types";
+import type { AttendanceRecord, ClassDto } from "../../types";
+import styles from "./AttendanceReport.module.css";
 
 export const AttendanceReportPage: React.FC = () => {
   const [classes, setClasses] = useState<ClassDto[]>([]);
-  const [selectedClass, setSelectedClass] = useState<string>('');
+  const [selectedClass, setSelectedClass] = useState<string>("");
   const [startDate, setStartDate] = useState<string>(
-    format(new Date(new Date().setDate(new Date().getDate() - 30)), 'yyyy-MM-dd')
+    format(
+      new Date(new Date().setDate(new Date().getDate() - 30)),
+      "yyyy-MM-dd"
+    )
   );
-  const [endDate, setEndDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
+  const [endDate, setEndDate] = useState<string>(
+    format(new Date(), "yyyy-MM-dd")
+  );
   const [attendanceData, setAttendanceData] = useState<AttendanceRecord[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -34,7 +47,7 @@ export const AttendanceReportPage: React.FC = () => {
         const data = await adminService.getClasses();
         setClasses(data);
       } catch (error) {
-        console.error('Failed to load classes');
+        console.error("Failed to load classes");
       }
     };
     fetchClasses();
@@ -59,7 +72,7 @@ export const AttendanceReportPage: React.FC = () => {
       );
       setAttendanceData(data);
     } catch (error) {
-      console.error('Failed to load report');
+      console.error("Failed to load report");
     } finally {
       setIsLoading(false);
     }
@@ -68,11 +81,23 @@ export const AttendanceReportPage: React.FC = () => {
   const getStatusBadge = (status: AttendanceStatus) => {
     switch (status) {
       case AttendanceStatus.Present:
-        return <Badge variant="success"><CheckCircle size={12} /> Present</Badge>;
+        return (
+          <Badge variant="success">
+            <CheckCircle size={12} /> Present
+          </Badge>
+        );
       case AttendanceStatus.Absent:
-        return <Badge variant="error"><XCircle size={12} /> Absent</Badge>;
+        return (
+          <Badge variant="error">
+            <XCircle size={12} /> Absent
+          </Badge>
+        );
       case AttendanceStatus.Late:
-        return <Badge variant="warning"><Clock size={12} /> Late</Badge>;
+        return (
+          <Badge variant="warning">
+            <Clock size={12} /> Late
+          </Badge>
+        );
       default:
         return null;
     }
@@ -80,9 +105,15 @@ export const AttendanceReportPage: React.FC = () => {
 
   const getStats = () => {
     const total = attendanceData.length;
-    const present = attendanceData.filter((a) => a.status === AttendanceStatus.Present).length;
-    const absent = attendanceData.filter((a) => a.status === AttendanceStatus.Absent).length;
-    const late = attendanceData.filter((a) => a.status === AttendanceStatus.Late).length;
+    const present = attendanceData.filter(
+      (a) => a.status === AttendanceStatus.Present
+    ).length;
+    const absent = attendanceData.filter(
+      (a) => a.status === AttendanceStatus.Absent
+    ).length;
+    const late = attendanceData.filter(
+      (a) => a.status === AttendanceStatus.Late
+    ).length;
     const attendanceRate = total > 0 ? Math.round((present / total) * 100) : 0;
 
     return { total, present, absent, late, attendanceRate };
@@ -92,36 +123,40 @@ export const AttendanceReportPage: React.FC = () => {
 
   const exportToCSV = () => {
     if (attendanceData.length === 0) {
-      alert('No data to export');
+      alert("No data to export");
       return;
     }
 
-    const selectedClassName = classes.find(c => c.id.toString() === selectedClass)?.name || 'Report';
-    
+    const selectedClassName =
+      classes.find((c) => c.id.toString() === selectedClass)?.name || "Report";
+
     // Prepare CSV headers
-    const headers = ['Student Name', 'Date', 'Class', 'Status'];
-    
+    const headers = ["Student Name", "Date", "Class", "Status"];
+
     // Prepare CSV rows
-    const rows = attendanceData.map(record => [
+    const rows = attendanceData.map((record) => [
       record.studentName,
-      format(new Date(record.date), 'MMM dd, yyyy'),
+      format(new Date(record.date), "MMM dd, yyyy"),
       record.className,
-      ['Present', 'Absent', 'Late'][record.status] || 'Unknown'
+      ["Present", "Absent", "Late"][record.status] || "Unknown",
     ]);
 
     // Combine headers and rows
     const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
-    ].join('\n');
+      headers.join(","),
+      ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
+    ].join("\n");
 
     // Create blob and download
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', `${selectedClassName}-report-${format(new Date(), 'yyyy-MM-dd')}.csv`);
-    link.style.visibility = 'hidden';
+    link.setAttribute("href", url);
+    link.setAttribute(
+      "download",
+      `${selectedClassName}-report-${format(new Date(), "yyyy-MM-dd")}.csv`
+    );
+    link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -129,8 +164,8 @@ export const AttendanceReportPage: React.FC = () => {
 
   const columns = [
     {
-      key: 'studentName',
-      header: 'Student',
+      key: "studentName",
+      header: "Student",
       render: (item: AttendanceRecord) => (
         <div className={styles.studentCell}>
           <div className={styles.avatar}>{item.studentName.charAt(0)}</div>
@@ -139,17 +174,18 @@ export const AttendanceReportPage: React.FC = () => {
       ),
     },
     {
-      key: 'date',
-      header: 'Date',
-      render: (item: AttendanceRecord) => format(new Date(item.date), 'MMM dd, yyyy'),
+      key: "date",
+      header: "Date",
+      render: (item: AttendanceRecord) =>
+        format(new Date(item.date), "MMM dd, yyyy"),
     },
     {
-      key: 'className',
-      header: 'Class',
+      key: "className",
+      header: "Class",
     },
     {
-      key: 'status',
-      header: 'Status',
+      key: "status",
+      header: "Status",
       render: (item: AttendanceRecord) => getStatusBadge(item.status),
     },
   ];
@@ -172,7 +208,10 @@ export const AttendanceReportPage: React.FC = () => {
             <div className={styles.filtersGrid}>
               <Select
                 label="Select Class"
-                options={classes.map((c) => ({ value: c.id.toString(), label: `${c.name} (${c.subjectCode})` }))}
+                options={classes.map((c) => ({
+                  value: c.id.toString(),
+                  label: `${c.name} (${c.subjectCode})`,
+                }))}
                 value={selectedClass}
                 onChange={setSelectedClass}
                 placeholder="Choose a class..."
@@ -199,8 +238,8 @@ export const AttendanceReportPage: React.FC = () => {
                   />
                 </div>
               </div>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 leftIcon={<Download size={18} />}
                 onClick={exportToCSV}
                 disabled={attendanceData.length === 0}
@@ -215,16 +254,30 @@ export const AttendanceReportPage: React.FC = () => {
         {selectedClass && attendanceData.length > 0 && (
           <div className={styles.statsGrid}>
             <div className={styles.statCard}>
-              <div className={styles.statIcon} style={{ background: 'var(--primary-100)', color: 'var(--primary-600)' }}>
+              <div
+                className={styles.statIcon}
+                style={{
+                  background: "var(--primary-100)",
+                  color: "var(--primary-600)",
+                }}
+              >
                 <BarChart3 size={24} />
               </div>
               <div className={styles.statInfo}>
-                <span className={styles.statValue}>{stats.attendanceRate}%</span>
+                <span className={styles.statValue}>
+                  {stats.attendanceRate}%
+                </span>
                 <span className={styles.statLabel}>Attendance Rate</span>
               </div>
             </div>
             <div className={styles.statCard}>
-              <div className={styles.statIcon} style={{ background: 'var(--success-50)', color: 'var(--success-600)' }}>
+              <div
+                className={styles.statIcon}
+                style={{
+                  background: "var(--success-50)",
+                  color: "var(--success-600)",
+                }}
+              >
                 <CheckCircle size={24} />
               </div>
               <div className={styles.statInfo}>
@@ -233,7 +286,13 @@ export const AttendanceReportPage: React.FC = () => {
               </div>
             </div>
             <div className={styles.statCard}>
-              <div className={styles.statIcon} style={{ background: 'var(--error-50)', color: 'var(--error-600)' }}>
+              <div
+                className={styles.statIcon}
+                style={{
+                  background: "var(--error-50)",
+                  color: "var(--error-600)",
+                }}
+              >
                 <XCircle size={24} />
               </div>
               <div className={styles.statInfo}>
@@ -242,7 +301,13 @@ export const AttendanceReportPage: React.FC = () => {
               </div>
             </div>
             <div className={styles.statCard}>
-              <div className={styles.statIcon} style={{ background: 'var(--warning-50)', color: 'var(--warning-600)' }}>
+              <div
+                className={styles.statIcon}
+                style={{
+                  background: "var(--warning-50)",
+                  color: "var(--warning-600)",
+                }}
+              >
                 <Clock size={24} />
               </div>
               <div className={styles.statInfo}>
