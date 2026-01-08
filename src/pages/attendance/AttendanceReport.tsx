@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Header } from '../../components/layout/Header';
-import { Button, Card, CardHeader, CardContent, Select, Table, Badge, Loader } from '../../components/ui';
+import { Button, Card, CardContent, Select, Table, Badge, Loader } from '../../components/ui';
 import { attendanceService } from '../../services/attendanceService';
 import { adminService } from '../../services/adminService';
 import { AttendanceStatus } from '../../types';
